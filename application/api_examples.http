@@ -1,0 +1,40 @@
+### Health check
+GET http://127.0.0.1:8000/health
+
+### Metrics
+GET http://127.0.0.1:8000/metrics
+
+### Search similar recipes
+POST http://127.0.0.1:8000/search
+Content-Type: application/json
+
+{
+  "ingredients": ["chicken", "tomato", "onion", "rice"],
+  "top_k": 5
+}
+
+### Generate recipe
+POST http://127.0.0.1:8000/generate
+Content-Type: application/json
+
+{
+  "ingredients": ["chicken", "tomato", "onion", "rice"],
+  "max_time": 60,
+  "match_mode": "flexible",
+  "top_k": 5,
+  "save_history": true
+}
+
+### Strict generation, returns 404 if no exact recipe covers every input ingredient
+POST http://127.0.0.1:8000/generate
+Content-Type: application/json
+
+{
+  "ingredients": ["chicken", "beef", "egg"],
+  "match_mode": "strict",
+  "top_k": 5,
+  "save_history": false
+}
+
+### History
+GET http://127.0.0.1:8000/history?limit=10

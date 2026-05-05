@@ -1,0 +1,5 @@
+# Runtime artifacts — exclude from ZIP/RAR submission
+*.sqlite3
+*.log
+*.err.log
+*.out.log

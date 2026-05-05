@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recipe Generation</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>Recipe Generation</h1>
+          <p class="status-line" id="apiStatus">Checking API status...</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="secondary-button" id="refreshMetricsButton" type="button">Refresh Metrics</button>
+          <a class="secondary-link" href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">API Docs</a>
+        </div>
+      </header>
+
+      <div class="alert hidden" id="alertBox" role="alert">
+        <div>
+          <strong id="alertTitle"></strong>
+          <p id="alertMessage"></p>
+        </div>
+        <button class="alert-close" id="alertCloseButton" type="button" aria-label="Dismiss alert">x</button>
+      </div>
+
+      <section class="workspace">
+        <form class="input-panel" id="recipeForm">
+          <div class="field-group">
+            <label for="ingredientsInput">Ingredients</label>
+            <textarea id="ingredientsInput" rows="6">chicken, tomato, onion, rice</textarea>
+          </div>
+
+          <div class="control-grid">
+            <label class="field-group">
+              <span>Max time</span>
+              <input id="maxTimeInput" type="number" min="1" max="1440" value="60" />
+            </label>
+            <label class="field-group">
+              <span>Diet</span>
+              <select id="dietInput">
+                <option value="">No preference</option>
+                <option value="high-protein">High protein</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="low-calorie">Low calorie</option>
+              </select>
+            </label>
+            <label class="field-group">
+              <span>Similar recipes</span>
+              <input id="topKInput" type="number" min="1" max="20" value="5" />
+            </label>
+          </div>
+
+          <fieldset class="mode-group">
+            <legend>Match mode</legend>
+            <label>
+              <input type="radio" name="matchMode" value="flexible" checked />
+              <span>Flexible</span>
+            </label>
+            <label>
+              <input type="radio" name="matchMode" value="strict" />
+              <span>Strict</span>
+            </label>
+          </fieldset>
+
+          <div class="form-actions">
+            <button class="primary-button" id="generateButton" type="submit">Generate Recipe</button>
+            <button class="secondary-button" id="loadHistoryButton" type="button">Load History</button>
+          </div>
+        </form>
+
+        <section class="result-panel" aria-live="polite">
+          <div class="empty-state" id="emptyState">
+            <h2>Generated recipe will appear here</h2>
+            <p>Backend output includes retrieval explanation, validation metrics, nutrition, and cooking steps.</p>
+          </div>
+
+          <div class="result-content hidden" id="resultContent">
+            <div class="result-header">
+              <div>
+                <p class="eyebrow">Generated Recipe</p>
+                <h2 id="recipeTitle"></h2>
+              </div>
+              <div class="score-badge" id="coverageBadge"></div>
+            </div>
+
+            <div class="summary-grid">
+              <div class="metric-tile">
+                <span class="metric-label">Source</span>
+                <strong id="sourceRecipe"></strong>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Time</span>
+                <strong id="recipeMinutes"></strong>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Calories</span>
+                <strong id="recipeCalories"></strong>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Steps</span>
+                <strong id="stepCount"></strong>
+              </div>
+            </div>
+
+            <div class="split-layout">
+              <section>
+                <h3>Ingredients</h3>
+                <ul class="ingredient-list" id="ingredientList"></ul>
+              </section>
+              <section>
+                <h3>Validation</h3>
+                <div class="metric-bars" id="validationMetrics"></div>
+              </section>
+            </div>
+
+            <section>
+              <h3>Cooking Steps</h3>
+              <ol class="steps-list" id="stepsList"></ol>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section class="lower-grid">
+        <section class="data-panel">
+          <div class="section-heading">
+            <h2>Similar Recipes</h2>
+            <span id="similarCount"></span>
+          </div>
+          <div class="recipe-table-wrap">
+            <table class="recipe-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Score</th>
+                  <th>Overlap</th>
+                  <th>Rating</th>
+                  <th>Matched</th>
+                </tr>
+              </thead>
+              <tbody id="similarRecipesBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="data-panel">
+          <div class="section-heading">
+            <h2>Model Metrics</h2>
+            <span id="metricSampleSize"></span>
+          </div>
+          <div class="metric-bars" id="modelMetrics"></div>
+        </section>
+      </section>
+
+      <section class="visualization-panel">
+        <div class="section-heading">
+          <h2>Data Visualizations</h2>
+          <span>Generated from Food.com data</span>
+        </div>
+        <div class="viz-grid">
+          <a href="../../data/visualization/figures/top_ingredients.png" target="_blank" rel="noreferrer">
+            <img src="../../data/visualization/figures/top_ingredients.png" alt="Top ingredients chart" />
+            <span>Top ingredients</span>
+          </a>
+          <a href="../../data/visualization/figures/cooking_time_distribution.png" target="_blank" rel="noreferrer">
+            <img src="../../data/visualization/figures/cooking_time_distribution.png" alt="Cooking time distribution chart" />
+            <span>Cooking time</span>
+          </a>
+          <a href="../../data/visualization/figures/nutrition_distributions.png" target="_blank" rel="noreferrer">
+            <img src="../../data/visualization/figures/nutrition_distributions.png" alt="Nutrition distributions chart" />
+            <span>Nutrition</span>
+          </a>
+          <a href="../../data/visualization/figures/ingredient_cooccurrence_heatmap.png" target="_blank" rel="noreferrer">
+            <img src="../../data/visualization/figures/ingredient_cooccurrence_heatmap.png" alt="Ingredient co-occurrence heatmap" />
+            <span>Co-occurrence</span>
+          </a>
+          <a href="../../data/visualization/figures/model_metric_distributions.png" target="_blank" rel="noreferrer">
+            <img src="../../data/visualization/figures/model_metric_distributions.png" alt="Model metric distributions chart" />
+            <span>Model distributions</span>
+          </a>
+          <a href="../../data/visualization/figures/generation_metrics_by_hit_at_1.png" target="_blank" rel="noreferrer">
+            <img src="../../data/visualization/figures/generation_metrics_by_hit_at_1.png" alt="Generation metrics by hit at one" />
+            <span>Generation metrics</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="data-panel">
+        <div class="section-heading">
+          <h2>Recent Requests</h2>
+          <span id="historyCount"></span>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

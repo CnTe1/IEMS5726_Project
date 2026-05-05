@@ -1,0 +1,10 @@
+No external trained model file is required for the current baseline.
+
+The deployed backend uses local processed artifacts:
+
+- data/processed/recipes_clean.csv
+- data/processed/representations/recipe_ingredient_matrix.npz
+- data/processed/representations/recipe_tfidf_matrix.npz
+- data/processed/representations/ingredient_multilabel_binarizer.joblib
+- data/processed/representations/tfidf_vectorizer.joblib
+
